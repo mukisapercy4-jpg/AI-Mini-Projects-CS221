@@ -41,15 +41,15 @@
 \toprule
 \textbf{\#} & \textbf{Full Name} & \textbf{Reg / Student No.} & \textbf{Email} & \textbf{Assigned Module} \\ \midrule
 1 & Ssenyondo Henry & 2500703582 & ssenyondohenry644@gmail.com & 1. Foundations \\
-2 & Ssewajje Jolly Hilton & 2500703588 & hiltonjolly@gmail.com & 2. Sentiment Classification \\
+2 & Ssewajje Jolly Hilton & 2500703588 (25/U/03588/EVE) & hiltonjolly@gmail.com & 2. Sentiment Classification \\
 3 & Atwiine Precious Mwebaze & 2500703347 & preciousinshuti3@gmail.com & 3. Route Planning \\
 4 & Opolot Emmanuel Marcus & 2500729501 & marcusemma480@gmail.com & 4. MountainCar \\
 5 & Kabanda Joel & 2500703381 & joelkabanda45@gmail.com & 4. MountainCar \\
 6 & Munanura Jill & 2500705824 & jillmunanura32@gmail.com & 5. Pac-Man \\
-7 & Mukisa Percy & 2500703468 & mukisapercy4@gmail.com & 5. Pac-Man \\
+7 & Mukisa Percy & 2500703468 (25/U/03468/EVE) & mukisapercy4@gmail.com & 5. Pac-Man \\
 8 & Joseph Mary Yiga & 2500703615 & josephmaryyiga@gmail.com & 6. Course Scheduling / Bayesian \\
-9 & Muzira Joshua Kwizera & 2500703484 & joshngoboka1@gmail.com & 7. Car Tracking / Logic \\
-10 & Ariko Joseph Ojangole & 2500703330 & arikolojangole@gmail.com & 8. Integration \& Submission Lead \\ \bottomrule
+9 & Muzira Joshua Kwizera & 2500703484 (25/U/03484/EVE) & joshngoboka1@gmail.com & 7. Car Tracking / Logic \\
+10 & Ariko Joseph Ojangole & 2500703330 (25/U/03330/EVE) & arikolojangole@gmail.com & 8. Integration \& Submission Lead \\ \bottomrule
 \end{tabular}
 \end{table}
 
@@ -143,7 +143,6 @@ The gradient descent update rule with step size \(\eta > 0\) is:
 \end{equation}
 This derivation reveals that \(L_2\) regularization operates directly as \textbf{weight decay}: at each gradient step, the previous weight vector is contracted by a multiplicative factor of \((1 - \eta \lambda) \in (0, 1)\) before subtracting the residual gradient error.
 
-
 \section{Assignment 2: Sentiment Classification (\texttt{sentiment})}
 \textit{Assigned to: Ssewajje Jolly Hilton}
 
@@ -189,14 +188,24 @@ This derivation reveals that \(L_2\) regularization operates directly as \textbf
 \textit{Scaling certain dimensions:} No. It distorts distances. E.g., A=[1,1], B=[2,1], C=[1,10] cluster differently if the first dimension is multiplied by 10.
 
 \section{Assignment 3: Route Planning (\texttt{route})}
-\textit{Assigned to: Precious Atwiine}
+\textit{Assigned to: Atwiine Precious Mwebaze (2500703347)}
+
 \subsection{Heuristic Admissibility and Consistency Proofs}
-\subsection{Search Complexity Comparison}
+A heuristic $h(s)$ is \textbf{admissible} if $0 \le h(s) \le h^*(s)$ and \textbf{consistent} if $h(s) \le c(s, a, s') + h(s')$ with $h(g)=0$. Along an optimal path $s = s_0, \dots, s_k = g$, telescoping the consistency inequalities yields $h(s_0) \le \sum_{i=0}^{k-1} c(s_i, a_i, s_{i+1}) + h(g) = h^*(s)$, proving consistency implies admissibility.
+
+For a landmark $L$, $h_L(s) = |d(s, L) - d(g, L)|$ satisfies $h_L(u) - h_L(v) \le |d(u, L) - d(v, L)| \le c(u, v)$ by the triangle and reverse triangle inequalities, with $h_L(g) = 0$; hence $h_L$ is consistent and admissible.
+
+\subsection{Search Complexity Comparison: UCS vs. A*}
+Uniform Cost Search expands nodes in concentric contours of $g(s)$, whereas A* with a consistent heuristic prioritizes $f(s) = g(s) + h(s)$, expanding a goal-directed subset of UCS states without re-opening closed nodes.
 
 \section{Assignment 4: Controlling MountainCar (\texttt{mountaincar})}
-\textit{Assigned to: Marcus and Co-Lead}
-\subsection{Bellman Optimality Equations}
+\textit{Assigned to: Opolot Emmanuel Marcus (2500729501) \& Kabanda Joel (2500703381)}
+
+\subsection{MDP Formulation and Bellman Optimality}
+MountainCar is modeled as an MDP $(\mathcal{S}, \mathcal{A}, T, R, \gamma)$ with continuous state $s = (x, v) \in [-1.2, 0.6] \times [-0.07, 0.07]$, discrete actions $a \in \{-1, 0, +1\}$, reward $-1$ per non-goal step ($x < 0.5$), and discount $\gamma \in (0, 1)$. The Bellman optimality operator $(T^* V)(s) = \max_{a} [R(s, a) + \gamma \sum_{s'} T(s, a, s') V(s')]$ is a $\gamma$-contraction in the supremum norm: $\|T^* U - T^* V\|_\infty \le \gamma \|U - V\|_\infty$.
+
 \subsection{Convergence of Value Iteration and Q-Learning}
+By the Banach Fixed-Point Theorem, Value Iteration $V_{k+1} = T^* V_k$ converges linearly at rate $\gamma$ to the unique $V^*$. For continuous states, semi-gradient Q-learning approximates $\hat{Q}(s, a; w) = w \cdot \phi(s, a)$ with update $w \leftarrow w + \alpha (r + \gamma \max_{a'} \hat{Q}(s', a'; w) - \hat{Q}(s, a; w))\phi(s, a)$, using coarse tile coding and small $\alpha$ to maintain stability.
 
 \section{Assignment 5: Pac-Man Multi-Agent Adversarial Search (\texttt{pacman})}
 \textit{Assigned to: Jill and Mukisa Percy}
@@ -244,13 +253,21 @@ Make the utility of a loss a fixed large penalty that does not depend on how man
 A delivery app rewards riders for the number of deliveries completed per hour. Riders can raise that number by running red lights, ignoring traffic rules and riding unsafely. This is an instance of \textbf{reward hacking}: the riders satisfy the stated objective (deliveries per hour) in a way that defeats the designer's real goal, which was fast and safe delivery.
 
 \section{Assignment 6: Course Scheduling \& Bayesian Networks (\texttt{scheduling} / \texttt{bayesian})}
-\textit{Assigned to: Joseph Mary}
+\textit{Assigned to: Joseph Mary Yiga (2500703615)}
+
 \subsection{Constraint Satisfaction Problem Modeling}
+A CSP $(X, D, C)$ models course scheduling with course variables $X_i$, quarter domains $D_i$, and factors enforcing prerequisites ($q_{\text{prereq}} < q_{\text{course}}$) and capacity limits. With $e$ binary constraints and max domain size $d$, each directed arc $(X_i, X_j)$ is re-enqueued at most $d$ times and revised in $O(d^2)$, giving \textbf{AC-3} worst-case complexity $O(e \cdot d^3)$. Combining AC-3 with MRV (fail-first) and LCV (fail-last) minimizes backtracking.
+
 \subsection{Bayesian Network Independence and Inference}
+A Bayesian Network factorizes $P(X_1, \dots, X_n) = \prod_i P(X_i \mid \text{Parents}(X_i))$. Under d-separation, chains ($X \to Y \to Z$) and forks ($X \leftarrow Y \to Z$) are blocked iff $Y \in E$, while colliders ($X \to Y \leftarrow Z$) are blocked iff neither $Y$ nor any descendant of $Y$ is in $E$ (observing a collider enables explaining away). Exact enumeration/variable elimination is $O(n \cdot d^{w+1})$ in induced treewidth $w$, whereas Likelihood Weighting samples non-evidence variables and weights by $\prod_{e \in E} P(e \mid \text{Parents}(e))$, converging at $O(1/\sqrt{N})$.
 
 \section{Assignment 7: Car Tracking \& Logic (\texttt{tracking} / \texttt{logic})}
-\textit{Assigned to: Josh Kwizera}
+\textit{Assigned to: Muzira Joshua Kwizera (2500703484)}
+
 \subsection{Hidden Markov Models and Particle Filtering}
-\subsection{First-Order Logic Transformations and Resolution}
+In car tracking, exact HMM filtering computes $P(H_t \mid e_{1:t}) \propto P(e_t \mid H_t) \sum_{h_{t-1}} P(H_t \mid h_{t-1}) P(h_{t-1} \mid e_{1:t-1})$ in $O(T |\mathcal{S}|^2)$ time. For large state spaces, Particle Filtering maintains $N$ particles updated via transition proposal, Gaussian sensor weighting $P(e_t \mid h_t^{(i)})$, and systematic resampling to prevent particle depletion.
+
+\subsection{Propositional Logic Transformations and Resolution}
+Converting a propositional formula to Conjunctive Normal Form (CNF) proceeds by eliminating $\leftrightarrow$ and $\to$, pushing $\neg$ inward via De Morgan's laws, and distributing $\lor$ over $\land$. Resolution derives $(A \lor B)$ from $(A \lor p)$ and $(B \lor \neg p)$, which is sound and refutation-complete: $\text{KB} \models \alpha \iff \text{CNF}(\text{KB} \land \neg\alpha) \vdash_{\text{Res}} \square$.
 
 \end{document}

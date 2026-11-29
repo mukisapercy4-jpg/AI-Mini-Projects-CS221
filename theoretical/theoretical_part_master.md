@@ -15,15 +15,15 @@
 | # | Full Name | Student / Reg No. | Email | Assigned Theoretical Section |
 |---|-----------|-------------------|-------|------------------------------|
 | 1 | Ssenyondo Henry | 2500703582 | ssenyondohenry644@gmail.com | Section 1: Foundations |
-| 2 | SSEWAJE JOLLY HILTON | 25/U/03588/EVE | hiltonjolly@gmail.com | Section 2: Sentiment Classification |
-| 3 | Precious Atwiine | [Reg No] | [Email] | Section 3: Route Planning |
-| 4 | Marcus | [Reg No] | [Email] | Section 4: Controlling MountainCar |
-| 5 | [Co-Lead] | [Reg No] | [Email] | Section 4: Controlling MountainCar |
-| 6 | Jill | [Reg No] | [Email] | Section 5: Pac-Man |
-| 7 | Mukisa Percy | [Reg No] | mukisapercy4@gmail.com | Section 5: Pac-Man |
-| 8 | Joseph Mary | [Reg No] | [Email] | Section 6: Course Scheduling / Bayesian |
-| 9 | Josh Kwizera | [Reg No] | [Email] | Section 7: Car Tracking / Logic |
-| 10 | [Integration Lead] | [Reg No] | [Email] | Section 8: Compilation & Review |
+| 2 | Ssewajje Jolly Hilton | 2500703588 / 25/U/03588/EVE | hiltonjolly@gmail.com | Section 2: Sentiment Classification |
+| 3 | Atwiine Precious Mwebaze | 2500703347 | preciousinshuti3@gmail.com | Section 3: Route Planning |
+| 4 | Opolot Emmanuel Marcus | 2500729501 | marcusemma480@gmail.com | Section 4: Controlling MountainCar |
+| 5 | Kabanda Joel | 2500703381 | joelkabanda45@gmail.com | Section 4: Controlling MountainCar |
+| 6 | Munanura Jill | 2500705824 | jillmunanura32@gmail.com | Section 5: Pac-Man |
+| 7 | Mukisa Percy | 2500703468 / 25/U/03468/EVE | mukisapercy4@gmail.com | Section 5: Pac-Man |
+| 8 | Joseph Mary Yiga | 2500703615 | josephmaryyiga@gmail.com | Section 6: Course Scheduling / Bayesian |
+| 9 | Muzira Joshua Kwizera | 2500703484 / 25/U/03484/EVE | joshngoboka1@gmail.com | Section 7: Car Tracking / Logic |
+| 10 | Ariko Joseph Ojangole | 2500703330 / 25/U/03330/EVE | arikolojangole@gmail.com | Section 8: Integration & Submission Lead |
 
 ---
 
@@ -82,9 +82,45 @@ Gradient descent update with learning rate $\eta$:
 $$w^{(t+1)} \leftarrow w^{(t)} - \eta \nabla_w J(w^{(t)}) = (1 - \eta \lambda) w^{(t)} - \frac{\eta}{n} \sum_{i=1}^n (w^{(t)T} x_i - y_i) x_i$$
 This demonstrates that $L_2$ regularization operates as weight decay by shrinking weights by a factor of $(1 - \eta \lambda)$ at every gradient step.
 
+---
 
-## Section 2: Sentiment Classification (`sentiment`)
-**Author:** SSEWAJJE JOLLY HILTON
+### 1.2 Probability Foundations & Maximum Likelihood Estimation (MLE)
+
+#### Bernoulli Distribution
+Let $X_1, \dots, X_n \overset{\text{i.i.d.}}{\sim} \text{Bernoulli}(p)$, where $X_i \in \{0, 1\}$.
+The likelihood function is:
+$$L(p) = \prod_{i=1}^n p^{X_i} (1 - p)^{1 - X_i}$$
+Taking the log-likelihood:
+$$\ell(p) = \sum_{i=1}^n \left[ X_i \log p + (1 - X_i) \log (1 - p) \right] = \left(\sum_{i=1}^n X_i\right) \log p + \left(n - \sum_{i=1}^n X_i\right) \log(1 - p)$$
+Taking the derivative with respect to $p$ and setting to 0:
+$$\frac{d\ell}{dp} = \frac{\sum_{i=1}^n X_i}{p} - \frac{n - \sum_{i=1}^n X_i}{1 - p} = 0$$
+$$(1 - p) \sum_{i=1}^n X_i = p \left(n - \sum_{i=1}^n X_i\right) \implies \sum_{i=1}^n X_i = n p \implies \hat{p}_{\text{MLE}} = \frac{1}{n} \sum_{i=1}^n X_i$$
+
+#### Univariate Gaussian Distribution
+Let $X_1, \dots, X_n \overset{\text{i.i.d.}}{\sim} \mathcal{N}(\mu, \sigma^2)$. The log-likelihood is:
+$$\ell(\mu, \sigma^2) = -\frac{n}{2} \log(2\pi) - \frac{n}{2} \log(\sigma^2) - \frac{1}{2\sigma^2} \sum_{i=1}^n (X_i - \mu)^2$$
+
+1. **MLE for Mean $\mu$:**
+   $$\frac{\partial \ell}{\partial \mu} = \frac{1}{\sigma^2} \sum_{i=1}^n (X_i - \mu) = 0 \implies \hat{\mu}_{\text{MLE}} = \frac{1}{n} \sum_{i=1}^n X_i$$
+2. **MLE for Variance $\sigma^2$:**
+   $$\frac{\partial \ell}{\partial \sigma^2} = -\frac{n}{2\sigma^2} + \frac{1}{2(\sigma^2)^2} \sum_{i=1}^n (X_i - \mu)^2 = 0 \implies \hat{\sigma}^2_{\text{MLE}} = \frac{1}{n} \sum_{i=1}^n (X_i - \hat{\mu})^2$$
+
+---
+
+### 1.3 Loss Functions & Gradient Analysis
+
+#### Ridge Regression Objective
+The regularized objective function is:
+$$J(w) = \frac{1}{2n} \sum_{i=1}^n (w^T x_i - y_i)^2 + \frac{\lambda}{2} \|w\|_2^2$$
+Because both the squared error term and the $L_2$ norm are convex, $J(w)$ is strictly convex when $\lambda > 0$, guaranteeing a unique global minimum.
+
+#### Gradient Derivation & Weight Decay
+$$\nabla_w J(w) = \frac{1}{n} \sum_{i=1}^n (w^T x_i - y_i) x_i + \lambda w$$
+Gradient descent update with learning rate $\eta$:
+$$w^{(t+1)} \leftarrow w^{(t)} - \eta \nabla_w J(w^{(t)}) = (1 - \eta \lambda) w^{(t)} - \frac{\eta}{n} \sum_{i=1}^n (w^{(t)T} x_i - y_i) x_i$$
+This demonstrates that $L_2$ regularization operates as weight decay by shrinking weights by a factor of $(1 - \eta \lambda)$ at every gradient step.
+
+
 ## Section 2: Sentiment Classification (`sentiment`)
 **Author:** SSEWAJE JOLLY HILTON
 
@@ -149,33 +185,33 @@ A review where character n-grams outperform word features: *"I hated this movie.
 
 
 ## Section 3: Route Planning (`route`)
-**Author:** Precious Atwiine
+**Author:** Atwiine Precious Mwebaze (Student No. 2500703347)
 
 ### 3.1 Admissibility and Consistency of Heuristics
-- **Definitions & Mathematical Proof:**
-- **Landmark Heuristic Construction:**
+- **Definitions & Mathematical Proof:** $h(s)$ is admissible if $0 \le h(s) \le h^*(s)$ and consistent if $h(s) \le c(s, a, s') + h(s')$ with $h(g) = 0$. Telescoping along an optimal path $s = s_0, \dots, s_k = g$ proves $h(s_0) \le h^*(s_0) + h(g) = h^*(s)$, so consistency implies admissibility.
+- **Landmark Heuristic Construction:** $h_L(s) = |d(s, L) - d(g, L)|$ satisfies $h_L(u) - h_L(v) \le |d(u, L) - d(v, L)| \le c(u, v)$ by the triangle and reverse triangle inequalities, with $h_L(g) = 0$, making it consistent and admissible.
 
 ### 3.2 Algorithm Comparison: Dijkstra vs. A*
-- **Search Space Expansion:**
-- **Optimality Trade-offs:**
+- **Search Space Expansion:** UCS/Dijkstra expands in concentric contours of $g(s)$, while A* directs search along an ellipse toward the goal using $f(s) = g(s) + h(s)$.
+- **Optimality Trade-offs:** With a consistent heuristic, A* guarantees optimal paths without re-opening closed nodes while expanding a subset of UCS states.
 
 ---
 
 ## Section 4: Controlling MountainCar (`mountaincar`)
-**Authors:** Marcus & Co-Lead
+**Authors:** Opolot Emmanuel Marcus (Student No. 2500729501) & Kabanda Joel (Student No. 2500703381)
 
 ### 4.1 Markov Decision Process (MDP) Formulation
-- **State Space, Action Space, Transition Dynamics:**
-- **Bellman Optimality Equations:**
+- **State Space, Action Space, Transition Dynamics:** $(\mathcal{S}, \mathcal{A}, T, R, \gamma)$ with $s = (x, v) \in [-1.2, 0.6] \times [-0.07, 0.07]$, $a \in \{-1, 0, +1\}$, $R = -1$ for $x < 0.5$ and $0$ at goal $x \ge 0.5$.
+- **Bellman Optimality Equations:** $(T^* V)(s) = \max_a [R(s, a) + \gamma \sum_{s'} T(s, a, s') V(s')]$.
 
 ### 4.2 Value Iteration vs. Policy Iteration vs. Q-Learning
-- **Contraction Mapping Proof Outline:**
-- **Convergence Properties under Function Approximation:**
+- **Contraction Mapping Proof Outline:** Using $|\max_a f(a) - \max_a g(a)| \le \max_a |f(a) - g(a)|$, $\|T^* U - T^* V\|_\infty \le \gamma \|U - V\|_\infty$, so by the Banach Fixed-Point Theorem Value Iteration converges linearly at rate $\gamma$ to $V^*$.
+- **Convergence Properties under Function Approximation:** Semi-gradient Q-learning $\hat{Q}(s, a; w) = w \cdot \phi(s, a)$ updates $w \leftarrow w + \alpha (r + \gamma \max_{a'} \hat{Q}(s', a'; w) - \hat{Q}(s, a; w))\phi(s, a)$; coarse tile coding and small $\alpha$ mitigate the deadly triad.
 
 ---
 
 ## Section 5: Pac-Man Multi-Agent Adversarial Search (`pacman`)
-**Authors:** Mukisa Percy & Jill
+**Authors:** Mukisa Percy (Student No. 2500703468) & Munanura Jill (Student No. 2500705824)
 
 ### 5.1 Multi-Agent Minimax Game Tree Formulation
 In the Pac-Man environment, games are zero-sum with one maximizing agent (Pac-Man, index $0$) and $k$ minimizing adversaries (Ghosts, indices $1, \dots, k$). One search ply corresponds to a sequence of $1 + k$ agent moves.
@@ -255,25 +291,33 @@ This balances cautious survival against active ghosts with aggressive pursuit du
 ---
 
 ## Section 6: Course Scheduling & Bayesian Networks (`scheduling` / `bayesian`)
-**Author:** Joseph Mary
+**Author:** Joseph Mary Yiga (Student No. 2500703615)
 
 ### 6.1 Constraint Satisfaction Problems (CSP)
 - **Constraint Graph Formulation:**
+  A CSP is a tuple $(X, D, C)$ where $X = \{X_1, \dots, X_n\}$ are variables (courses), $D = \{D_1, \dots, D_n\}$ are finite domains (quarters), and $C$ are factors $f_j(x) \ge 0$ enforcing prerequisites ($q_{\text{prereq}} < q_{\text{course}}$) and scheduling rules.
 - **Arc Consistency (AC-3) & Forward Checking Complexity:**
+  With $e$ binary constraints and maximum domain size $d$, each directed arc $(X_i, X_j)$ can be re-enqueued at most $d$ times, and checking an arc takes $O(d^2)$ pairs. Thus AC-3 has worst-case time complexity **$O(e \cdot d^3)$**. Combined with **MRV** (fail-first) and **LCV** (fail-last), AC-3 drastically reduces backtracking.
 
 ### 6.2 Bayesian Networks & Conditional Independence
 - **D-separation Queries:**
+  A path between $A$ and $B$ given evidence $E$ is blocked if it contains a triple $(X, Y, Z)$ that is a **chain** ($X \to Y \to Z$) or **fork** ($X \leftarrow Y \to Z$) with $Y \in E$, or a **collider** ($X \to Y \leftarrow Z$) with neither $Y$ nor any descendant of $Y$ in $E$ (observing a collider activates *explaining away*).
 - **Exact Inference (Variable Elimination) vs. Approximate Sampling:**
+  Exact inference computes $P(Q \mid E)$ exactly in $O(n \cdot d^{w+1})$ (exponential in induced treewidth $w$), whereas **Likelihood Weighting** fixes $E$, samples non-evidence nodes in topological order, and weights samples by $\prod_{e \in E} P(e \mid \text{Parents}(e))$, converging at $O(1/\sqrt{N})$.
 
 ---
 
 ## Section 7: Car Tracking & From Language to Logic (`tracking` / `logic`)
-**Author:** Josh Kwizera
+**Author:** Muzira Joshua Kwizera (Student No. 2500703484)
 
 ### 7.1 Hidden Markov Models (HMM) & Particle Filtering
 - **Forward-Backward Algorithm Derivation:**
+  Filtering computes $P(H_t \mid e_{1:t}) \propto P(e_t \mid H_t) \sum_{h_{t-1}} P(H_t \mid h_{t-1}) P(h_{t-1} \mid e_{1:t-1})$ in $O(T |\mathcal{S}|^2)$ time over $T$ steps and $|\mathcal{S}|$ states.
 - **Particle Depletion & Importance Resampling:**
+  Particle filtering approximates $P(H_t \mid e_{1:t})$ with $N$ particles: propose via transition model, weight by Gaussian sensor likelihood $P(e_t \mid h_t^{(i)})$, and apply **systematic resampling** to prevent particle degeneracy/depletion.
 
 ### 7.2 Propositional & First-Order Logic
 - **Conjunctive Normal Form (CNF) Transformation:**
+  Eliminate $\leftrightarrow$ and $\to$, push $\neg$ inward via De Morgan's laws and double-negation elimination, and distribute $\lor$ over $\land$ to obtain a set of disjunctions of literals.
 - **Resolution Proofs and Soundness/Completeness:**
+  From $(A \lor p)$ and $(B \lor \neg p)$, Resolution derives $(A \lor B)$, which is **sound** (every model of the premises satisfies the resolvent) and **refutation-complete** ($\text{KB} \models \alpha \iff \text{CNF}(\text{KB} \land \neg\alpha) \vdash_{\text{Res}} \square$).
