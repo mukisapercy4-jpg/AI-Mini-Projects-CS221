@@ -24,7 +24,7 @@ This repository contains the team's Artificial Intelligence Mini-Project coursew
 
 | # | Assignment Module | Assigned Team Member(s) | Student / Reg No. | Status |
 |---|-------------------|-------------------------|-------------------|--------|
-| 1 | **Foundations** (`foundations`) | Ssenyondo Henry | 2500703882 | Complete |
+| 1 | **Foundations** (`foundations`) | Ssenyondo Henry | 2500703582 | Complete |
 | 2 | **Sentiment Classification** (`sentiment`) | Ssewajje Jolly Hilton | 2500703588 (`25/U/03588/EVE`) | Complete |
 | 3 | **Route Planning** (`route`) | Atwiine Precious Mwebaze | 2500703347 | Complete |
 | 4 | **Controlling MountainCar** (`mountaincar`) | Opolot Emmanuel Marcus & Kabanda Joel | 2500729501 / 2500703381 | Complete |
