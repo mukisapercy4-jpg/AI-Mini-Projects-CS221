@@ -1,6 +1,6 @@
 # Theoretical Analysis: Assignment 1 — Foundations
 
-**Author:** Henry  
+**Author:** Ssenyondo Henry (2500703582)  
 **Course:** Makerere University — AI Mini-Projects (CS221 Aligned)
 
 ---

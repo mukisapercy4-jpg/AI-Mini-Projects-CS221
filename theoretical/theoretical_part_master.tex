@@ -40,7 +40,7 @@
 \begin{tabular}{@{}lllll@{}}
 \toprule
 \textbf{\#} & \textbf{Full Name} & \textbf{Reg / Student No.} & \textbf{Email} & \textbf{Assigned Module} \\ \midrule
-1 & Ssenyondo Henry & 2500703882 & ssenyondohenry644@gmail.com & 1. Foundations \\
+1 & Ssenyondo Henry & 2500703582 & ssenyondohenry644@gmail.com & 1. Foundations \\
 2 & Ssewajje Jolly Hilton & 2500703588 & hiltonjolly@gmail.com & 2. Sentiment Classification \\
 3 & Atwiine Precious Mwebaze & 2500703347 & preciousinshuti3@gmail.com & 3. Route Planning \\
 4 & Opolot Emmanuel Marcus & 2500729501 & marcusemma480@gmail.com & 4. MountainCar \\
@@ -61,9 +61,88 @@
 \newpage
 
 \section{Assignment 1: Foundations (\texttt{foundations})}
-\textit{Assigned to: Henry}
-\subsection{Mathematical Optimization}
-\subsection{Probability and Maximum Likelihood}
+\textit{Assigned to: Ssenyondo Henry (2500703582)}
+
+\subsection{Sparse Vector Representations and Computational Complexity}
+\textbf{1. Time Complexity of Sparse Dot Product.}
+Let \(\mathbf{v}_1\) and \(\mathbf{v}_2\) be two sparse vectors represented as hash tables (Python dictionaries) where \(\text{nnz}(\mathbf{v}_1)\) and \(\text{nnz}(\mathbf{v}_2)\) denote the number of non-zero entries in each vector respectively.
+
+A naive loop over \(\mathbf{v}_1\) performs \(\text{nnz}(\mathbf{v}_1)\) lookups. By checking the cardinality and iterating over the smaller dictionary:
+\begin{equation}
+\text{Time Complexity} = O(\min(\text{nnz}(\mathbf{v}_1), \text{nnz}(\mathbf{v}_2)))
+\end{equation}
+Because hash table lookups require \(O(1)\) expected time, this implementation is strictly optimal and dominates dense vectors which require \(O(D)\) time, where \(D \gg \text{nnz}(\mathbf{v})\) is the total feature space dimension.
+
+\medskip
+\noindent\textbf{2. The Cauchy-Schwarz Inequality in Feature Space.}
+For any two vectors \(\mathbf{u}, \mathbf{v} \in \mathbb{R}^D\):
+\begin{equation}
+|\mathbf{u} \cdot \mathbf{v}| \le \|\mathbf{u}\|_2 \|\mathbf{v}\|_2
+\end{equation}
+Equality holds if and only if \(\mathbf{u}\) and \(\mathbf{v}\) are linearly dependent (\(\mathbf{u} = \alpha \mathbf{v}\) for scalar \(\alpha\)). In linear classification and regression, this guarantees that the inner product is bounded by the vector magnitudes, defining the geometric margin and bounding the hypothesis space.
+
+\subsection{Maximum Likelihood Estimation (MLE)}
+\textbf{1. Bernoulli Distribution Parameter Derivation.}
+Let \(X_1, \dots, X_n \overset{\text{i.i.d.}}{\sim} \text{Bernoulli}(p)\), where \(X_i \in \{0, 1\}\).
+The likelihood function is given by:
+\begin{equation}
+L(p) = \prod_{i=1}^n p^{X_i} (1 - p)^{1 - X_i}
+\end{equation}
+Taking the natural logarithm yields the log-likelihood:
+\begin{equation}
+\ell(p) = \sum_{i=1}^n \left[ X_i \log p + (1 - X_i) \log(1 - p) \right] = \left(\sum_{i=1}^n X_i\right) \log p + \left(n - \sum_{i=1}^n X_i\right) \log(1 - p)
+\end{equation}
+Setting the first derivative with respect to \(p\) to zero:
+\begin{equation}
+\frac{d\ell}{dp} = \frac{\sum_{i=1}^n X_i}{p} - \frac{n - \sum_{i=1}^n X_i}{1 - p} = 0
+\end{equation}
+Multiplying both sides by \(p(1 - p)\):
+\begin{equation}
+(1 - p) \sum_{i=1}^n X_i = p \left(n - \sum_{i=1}^n X_i\right) \implies \sum_{i=1}^n X_i = n p \implies \hat{p}_{\text{MLE}} = \frac{1}{n} \sum_{i=1}^n X_i
+\end{equation}
+The second derivative is \(\frac{d^2\ell}{dp^2} = -\frac{\sum X_i}{p^2} - \frac{n - \sum X_i}{(1-p)^2} < 0\), confirming \(\hat{p}_{\text{MLE}}\) is a strict global maximum.
+
+\medskip
+\noindent\textbf{2. Univariate Gaussian Distribution Parameters.}
+Let \(X_1, \dots, X_n \overset{\text{i.i.d.}}{\sim} \mathcal{N}(\mu, \sigma^2)\). The log-likelihood function is:
+\begin{equation}
+\ell(\mu, \sigma^2) = -\frac{n}{2} \log(2\pi) - \frac{n}{2} \log(\sigma^2) - \frac{1}{2\sigma^2} \sum_{i=1}^n (X_i - \mu)^2
+\end{equation}
+\begin{itemize}
+    \item \textbf{MLE for Mean \(\mu\):}
+    \begin{equation}
+    \frac{\partial \ell}{\partial \mu} = \frac{1}{\sigma^2} \sum_{i=1}^n (X_i - \mu) = 0 \implies \sum_{i=1}^n X_i = n\mu \implies \hat{\mu}_{\text{MLE}} = \frac{1}{n} \sum_{i=1}^n X_i
+    \end{equation}
+    \item \textbf{MLE for Variance \(\sigma^2\):}
+    \begin{equation}
+    \frac{\partial \ell}{\partial \sigma^2} = -\frac{n}{2\sigma^2} + \frac{1}{2(\sigma^2)^2} \sum_{i=1}^n (X_i - \mu)^2 = 0 \implies \hat{\sigma}^2_{\text{MLE}} = \frac{1}{n} \sum_{i=1}^n (X_i - \hat{\mu})^2
+    \end{equation}
+\end{itemize}
+
+\subsection{Loss Function Convexity and Gradient Analysis}
+\textbf{1. Ridge Regression Objective and Strict Convexity.}
+The regularized empirical risk with squared loss and \(L_2\) regularization is:
+\begin{equation}
+J(\mathbf{w}) = \frac{1}{2n} \sum_{i=1}^n (\mathbf{w}^T \mathbf{x}_i - y_i)^2 + \frac{\lambda}{2} \|\mathbf{w}\|_2^2
+\end{equation}
+The Hessian of \(J(\mathbf{w})\) is:
+\begin{equation}
+\nabla^2 J(\mathbf{w}) = \frac{1}{n} \sum_{i=1}^n \mathbf{x}_i \mathbf{x}_i^T + \lambda \mathbf{I}
+\end{equation}
+Since \(\frac{1}{n} \sum \mathbf{x}_i \mathbf{x}_i^T \succeq 0\) (positive semi-definite) and \(\lambda \mathbf{I} \succ 0\) for \(\lambda > 0\), the Hessian is strictly positive definite (\(\nabla^2 J(\mathbf{w}) \succ 0\)). Hence, \(J(\mathbf{w})\) is strictly convex, guaranteeing a unique global minimum.
+
+\medskip
+\noindent\textbf{2. Gradient Derivation and Weight Decay Interpretation.}
+Computing the gradient with respect to \(\mathbf{w}\):
+\begin{equation}
+\nabla_{\mathbf{w}} J(\mathbf{w}) = \frac{1}{n} \sum_{i=1}^n (\mathbf{w}^T \mathbf{x}_i - y_i) \mathbf{x}_i + \lambda \mathbf{w}
+\end{equation}
+The gradient descent update rule with step size \(\eta > 0\) is:
+\begin{equation}
+\mathbf{w}^{(t+1)} \leftarrow \mathbf{w}^{(t)} - \eta \nabla_{\mathbf{w}} J(\mathbf{w}^{(t)}) = (1 - \eta \lambda) \mathbf{w}^{(t)} - \frac{\eta}{n} \sum_{i=1}^n (\mathbf{w}^{(t)T} \mathbf{x}_i - y_i) \mathbf{x}_i
+\end{equation}
+This derivation reveals that \(L_2\) regularization operates directly as \textbf{weight decay}: at each gradient step, the previous weight vector is contracted by a multiplicative factor of \((1 - \eta \lambda) \in (0, 1)\) before subtracting the residual gradient error.
+
 
 \section{Assignment 2: Sentiment Classification (\texttt{sentiment})}
 \textit{Assigned to: Ssewajje Jolly Hilton}

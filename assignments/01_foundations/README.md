@@ -1,6 +1,6 @@
 # Assignment 1: Foundations (CS221 Warmup & Mathematics)
 
-**Assigned Member:** Henry  
+**Assigned Member:** Ssenyondo Henry (2500703582)  
 **Reference:** [Stanford CS221 Foundations Coursework](https://stanford-cs221.github.io/spring2026/#coursework)
 
 ---

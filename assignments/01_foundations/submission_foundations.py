@@ -1,6 +1,6 @@
 """
 CS221 Assignment 1: Foundations Implementation
-Author: Henry (Group AI Mini-Projects)
+Author: Ssenyondo Henry (2500703582)
 """
 
 import math
