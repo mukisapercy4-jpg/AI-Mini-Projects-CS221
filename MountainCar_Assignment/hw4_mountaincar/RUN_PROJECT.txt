@@ -1,0 +1,20 @@
+MountainCar CS221 assignment
+Use Python 3.12. Open PowerShell in this folder (the folder containing submission.py).
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python grader.py
+python mountaincar.py --agent naive
+python train.py --agent value-iteration
+python mountaincar.py --agent value-iteration
+python train.py --agent tabular
+python mountaincar.py --agent tabular
+python train.py --agent function-approximation
+python mountaincar.py --agent function-approximation
+python grader.py 5c-helper
+Run the following LAST, as it overwrites function approximation weights and plots:
+python train.py --agent function-approximation --max_speed=100000
+Save copies of the original fapprox_*.png and fapprox_weights.npy before this last run.
+Close plot windows to continue training. Each main training command runs three trials.
+Insert actual plots and observations into the written submission before submitting.
+Validation: submission.py compiles; full grader and training not run because gymnasium is missing and network installation failed. No trained weights or plots included. Original starter files unchanged except submission.py; PDF and this guide added.
