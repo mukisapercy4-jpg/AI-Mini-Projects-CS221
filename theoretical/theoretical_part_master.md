@@ -213,80 +213,40 @@ A review where character n-grams outperform word features: *"I hated this movie.
 ## Section 5: Pac-Man Multi-Agent Adversarial Search (`pacman`)
 **Authors:** Mukisa Percy (Student No. 2500703468) & Munanura Jill (Student No. 2500705824)
 
-### 5.1 Multi-Agent Minimax Game Tree Formulation
-In the Pac-Man environment, games are zero-sum with one maximizing agent (Pac-Man, index $0$) and $k$ minimizing adversaries (Ghosts, indices $1, \dots, k$). One search ply corresponds to a sequence of $1 + k$ agent moves.
+**Setup.** There are $n+1$ agents $a_0, \dots, a_n$, where $a_0$ is Pac-Man (a max agent) and $a_1, \dots, a_n$ are ghosts (min agents in minimax, uniformly random agents in expectimax). One depth $d$ consists of Pac-Man and every ghost each moving once, so $d$ decreases only after the last ghost $a_n$ has moved. The root has $d = d_{\max}$. We use the functions $\text{IsEnd}(s)$, $\text{Utility}(s)$, $\text{Eval}(s)$, $\text{Player}(s)$, $\text{Actions}(s)$ and $\text{Succ}(s, a)$.
 
-The game value $V(s)$ at state $s$ is defined by the generalized recurrence:
+### 5.1 Problem 1a: Minimax Recurrence
 $$
-V(s) = \begin{cases}
-\text{Utility}(s), & \text{if } s \text{ is terminal or } \text{depth} = d_{\max} \\
-\max_{a \in \text{Actions}(s, 0)} V(\text{Succ}(s, a)), & \text{if agent is Pac-Man (index 0)} \\
-\min_{a \in \text{Actions}(s, i)} V(\text{Succ}(s, a)), & \text{if agent is ghost } i \in \{1, \dots, k\}
+V_{\text{minmax}}(s, d) = \begin{cases}
+\text{Utility}(s), & \text{if } \text{IsEnd}(s) \\
+\text{Eval}(s), & \text{if } d = 0 \\
+\max_{a \in \text{Actions}(s)} V_{\text{minmax}}(\text{Succ}(s, a), d), & \text{if } \text{Player}(s) = a_0 \\
+\min_{a \in \text{Actions}(s)} V_{\text{minmax}}(\text{Succ}(s, a), d), & \text{if } \text{Player}(s) = a_i, 1 \le i \le n - 1 \\
+\min_{a \in \text{Actions}(s)} V_{\text{minmax}}(\text{Succ}(s, a), d - 1), & \text{if } \text{Player}(s) = a_n
 \end{cases}
 $$
 
-#### Optimality Against Sub-Optimal Adversaries:
-- **Pessimism Guarantee:** If ghosts do not play optimally (e.g. they choose actions randomly or follow heuristic sub-optimal policies), the actual achieved utility of the Minimax agent is guaranteed to be **at least as high** as the Minimax theoretical value:
-  $$\text{Score}_{\text{actual}} \ge V_{\text{minimax}}(s_0)$$
-- **Opportunity Cost:** While safe against death, Minimax cannot actively exploit non-optimal behavior (such as trapping a wandering ghost) because it always assumes the ghost will make the deadliest possible counter-move.
+The end-state check comes first, so a finished game returns its final score even when $d = 0$. Only the last ghost $a_n$ decrements $d$, because one full depth means Pac-Man and every ghost have each moved once.
 
----
+### 5.2 Problem 3a: Expectimax Recurrence
+$$
+V_{\text{exptmax}}(s, d) = \begin{cases}
+\text{Utility}(s), & \text{if } \text{IsEnd}(s) \\
+\text{Eval}(s), & \text{if } d = 0 \\
+\max_{a \in \text{Actions}(s)} V_{\text{exptmax}}(\text{Succ}(s, a), d), & \text{if } \text{Player}(s) = a_0 \\
+\frac{1}{|\text{Actions}(s)|} \sum_{a \in \text{Actions}(s)} V_{\text{exptmax}}(\text{Succ}(s, a), d), & \text{if } \text{Player}(s) = a_i, 1 \le i \le n - 1 \\
+\frac{1}{|\text{Actions}(s)|} \sum_{a \in \text{Actions}(s)} V_{\text{exptmax}}(\text{Succ}(s, a), d - 1), & \text{if } \text{Player}(s) = a_n
+\end{cases}
+$$
 
-### 5.2 Alpha-Beta Pruning Correctness & Cutoff Criteria
-Alpha-Beta pruning eliminates subtrees that cannot influence the final root decision, preserving the exact Minimax decision:
+Each ghost picks one of its legal actions uniformly at random, so every ghost layer takes the average of its children instead of the minimum. As in Problem 1a, only the last ghost $a_n$ decrements $d$.
 
-$$\alpha = \max \text{ value found so far for MAX across the path to root}$$
-$$\beta = \min \text{ value found so far for MIN across the path to root}$$
+### 5.3 Problem 5: AI (Mis)Alignment and Reward Hacking
+**(a) Why minimax and expectimax behave differently on `trappedClassic`.** Minimax assumes every ghost plays optimally, always choosing the move that is worst for Pac-Man, so in `trappedClassic` it believes it will be caught whatever it does, and since every step costs a point, the best outcome it can find is to die as soon as possible, which means rushing the closest ghost. Expectimax instead assumes each ghost moves uniformly at random, so it sees a real chance that the ghosts move away and let Pac-Man escape and eat the pellets, and the expected value of trying beats a certain loss.
 
-#### Cutoff Conditions in Multi-Agent Ghost Trees:
-1. **$\beta$-Pruning at MAX Node (Pac-Man):**
-   When examining action $a$ at a MAX node, if the returned child value $v$ satisfies:
-   $$v \ge \beta$$
-   the search truncates immediately. An ancestor MIN node already has an alternative path with value $\beta \le v$, meaning MAX would never be permitted to reach this subtree.
+**(b) A change that stops minimax dying instantly.** Make the utility of a loss a fixed large penalty that does not depend on how many steps the game lasted. Then dying sooner no longer scores better than dying later, so minimax has no reason to rush the ghost and prefers lines where Pac-Man survives and eats pellets, as expectimax does.
 
-2. **$\alpha$-Pruning at MIN Node (Ghost $i$):**
-   When examining action $a$ at any ghost MIN node, if the returned value satisfies:
-   $$v \le \alpha$$
-   the search truncates immediately. The root MAX node already has a guaranteed path yielding $\alpha \ge v$, meaning MIN can already force a score lower than what MAX would accept.
-
-#### Computational Complexity with Optimal Move Ordering:
-- **Standard Minimax:** $O(b^d)$ node evaluations, where $b$ is the average branching factor and $d$ is depth.
-- **Optimal Ordering Alpha-Beta:** By visiting the highest-utility actions first for MAX and lowest-utility actions first for MIN, the effective branching factor is halved:
-  $$T(d) = O\left(b^{\lceil d/2 \rceil} + b^{\lfloor d/2 \rfloor}\right) = O\left(b^{d/2}\right) = O\left((\sqrt{b})^d\right)$$
-  This allows searching twice as deep within the same CPU time limit.
-
----
-
-### 5.3 Expectimax vs. Minimax: Invariance Properties Under Transformations
-
-#### 1. Strictly Monotonic Non-Linear Transformations:
-Let $f: \mathbb{R} \to \mathbb{R}$ be a strictly monotonically increasing function ($u > v \iff f(u) > f(v)$).
-- **Minimax Invariance:** Minimax decisions depend solely on the $\arg\max$ and $\arg\min$ orderings:
-  $$\arg\max_{a} f(V(s_a)) = \arg\max_{a} V(s_a)$$
-  Therefore, Minimax policies are completely invariant under any arbitrary monotonic transformation of the evaluation function.
-- **Expectimax Non-Invariance:** Expectimax computes expected values over probability distributions $P(a)$:
-  $$\mathbb{E}[V] = \sum_{a} P(a) V(s_a) \quad \text{vs.} \quad \sum_{a} P(a) f(V(s_a))$$
-  By Jensen's Inequality, for non-linear functions (e.g. $f(x) = x^3$ or $f(x) = e^x$), the relative rank of expectations is not preserved:
-  $$\mathbb{E}[f(X)] \neq f(\mathbb{E}[X])$$
-  Consequently, Expectimax may alter its chosen actions when the evaluation function is subjected to non-linear scaling.
-
-#### 2. Positive Affine Transformations ($f(x) = c \cdot x + d, c > 0$):
-Under positive affine transformations, expectation is strictly linear:
-$$\mathbb{E}[c \cdot X + d] = c \cdot \mathbb{E}[X] + d$$
-Because $c > 0$, the $\arg\max$ remains unchanged. Hence, Expectimax is invariant **only under positive affine transformations**.
-
----
-
-### 5.4 State Evaluation Function Formulation
-Our `betterEvaluationFunction` evaluates game states $s$ via a linear combination of domain features:
-$$\text{Eval}(s) = w_1 \cdot \text{Score}(s) + w_2 \cdot \frac{1}{d_{\text{food}}(s) + 1} - w_3 \cdot N_{\text{food}}(s) - w_4 \cdot N_{\text{capsules}}(s) + \sum_{g \in \text{Ghosts}} \text{GhostTerm}(g, s)$$
-where:
-$$\text{GhostTerm}(g, s) = \begin{cases}
--\infty, & \text{if } \text{Dist}(P, g) \le 1 \text{ and } \text{Scared}(g) = 0 \\
--\frac{3.0}{\text{Dist}(P, g) + 0.1}, & \text{if } \text{Scared}(g) = 0 \\
-+\frac{10.0}{\text{Dist}(P, g) + 0.1}, & \text{if } \text{Scared}(g) > 0
-\end{cases}$$
-This balances cautious survival against active ghosts with aggressive pursuit during power-pellet activation.
+**(c) Another example of reward hacking or negative side effects.** A delivery app rewards riders for the number of deliveries completed per hour. Riders can raise that number by running red lights, ignoring traffic rules and riding unsafely. This is an instance of **reward hacking**: the riders satisfy the stated objective (deliveries per hour) in a way that defeats the designer's real goal, which was fast and safe delivery.
 
 ---
 
