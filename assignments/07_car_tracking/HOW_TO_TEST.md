@@ -5,13 +5,13 @@
 
 ---
 
-## Quick Start
+## 1. Run the Unit Test Suite
 
-```powershell
-python assignments/07_car_tracking/test_car_tracking.py
+```bash
+python test_car_tracking.py
 ```
 
-Expected output:
+### Expected Output
 ```text
 Testing ExactInference (Forward HMM)...
   [PASS] ExactInference MAP=..., True=..., Err=...
@@ -25,8 +25,46 @@ Testing resolution_entails (Modus Ponens & Contrapositive)...
 ALL CAR TRACKING & LOGIC TESTS PASSED!
 ```
 
-## Run Benchmark Experiments
+If any test fails, the script will raise an `AssertionError` with details.
 
-```powershell
-python assignments/07_car_tracking/run_car_tracking_experiments.py
+---
+
+## 2. Run Benchmark Experiments
+
+```bash
+python run_car_tracking_experiments.py
 ```
+
+This script:
+- Compares localisation error of ExactInference vs ParticleFilter over a short trajectory.
+- Demonstrates the propositional logic engine on a few classic inference problems (Modus Ponens, Contrapositive, etc.).
+
+---
+
+## 3. What the Tests Cover
+
+| Component              | What is verified                                      |
+|------------------------|-------------------------------------------------------|
+| `ExactInference`       | Correct Bayesian update + transition update + MAP     |
+| `ParticleFilter`       | Importance weighting, systematic resampling, MAP      |
+| `to_cnf`               | Full CNF conversion pipeline                          |
+| `resolution_entails`   | Resolution refutation on known valid / invalid queries|
+
+---
+
+## 4. Manual Sanity Checks (optional)
+
+You can also import the classes interactively:
+
+```python
+from submission_car_tracking import ExactInference, ParticleFilter, Atom, Implies, resolution_entails
+
+# Quick logic check
+P, Q = Atom("P"), Atom("Q")
+kb = [Implies(P, Q), P]
+print(resolution_entails(kb, Q))   # should print True
+```
+
+---
+
+All tests are deterministic (ParticleFilter uses a fixed random seed) so results are reproducible.
