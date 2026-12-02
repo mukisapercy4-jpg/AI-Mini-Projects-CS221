@@ -228,12 +228,19 @@ class StraightLineHeuristic(Heuristic):
 
         # Precompute
         # BEGIN_YOUR_CODE (our solution is 5 lines of code, but don't worry if you deviate from this)
-        raise Exception("Not implemented yet")
+        # Geolocations of every location carrying the end tag.
+        self.end_geos = [
+            city_map.geo_locations[location]
+            for location, tags in city_map.tags.items()
+            if end_tag in tags
+        ]
         # END_YOUR_CODE
 
     def evaluate(self, state: State) -> float:
         # BEGIN_YOUR_CODE (our solution is 6 lines of code, but don't worry if you deviate from this)
-        raise Exception("Not implemented yet")
+        # Straight-line distance to the nearest end location.
+        here = self.city_map.geo_locations[state.location]
+        return min(compute_distance(here, end_geo) for end_geo in self.end_geos)
         # END_YOUR_CODE
 
 
