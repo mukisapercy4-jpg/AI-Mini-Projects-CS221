@@ -166,10 +166,12 @@ def get_stanford_waypoints_shortest_path_problem() -> WaypointsShortestPathProbl
     """
     city_map = create_stanford_map()
     # BEGIN_YOUR_CODE (our solution is 4 lines of code, but don't worry if you deviate from this)
-    raise Exception("Not implemented yet")
+    # Rains Houses -> stop for food and the bookstore (any order) -> Green Library.
+    start_location = location_from_tag(make_tag("landmark", "rains"), city_map)
+    waypoint_tags = [make_tag("amenity", "food"), make_tag("landmark", "bookstore")]
+    end_tag = make_tag("landmark", "green_library")
     # END_YOUR_CODE
     return WaypointsShortestPathProblem(start_location, waypoint_tags, end_tag, city_map)
-
 
 ########################################################################################
 # Problem 4a: A* to UCS reduction
