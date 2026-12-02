@@ -82,10 +82,12 @@ def get_stanford_shortest_path_problem() -> ShortestPathProblem:
     city_map = create_stanford_map()
 
     # BEGIN_YOUR_CODE (our solution is 2 lines of code, but don't worry if you deviate from this)
-    raise Exception("Not implemented yet")
+    # Gates Building to the nearest place with food. Try other tags from
+    # readableStanfordMap.txt for your write-up.
+    start_location = location_from_tag(make_tag("landmark", "gates"), city_map)
+    end_tag = make_tag("amenity", "food")
     # END_YOUR_CODE
     return ShortestPathProblem(start_location, end_tag, city_map)
-
 
 ########################################################################################
 # Problem 3a: Modeling the Waypoints Shortest Path Problem.
