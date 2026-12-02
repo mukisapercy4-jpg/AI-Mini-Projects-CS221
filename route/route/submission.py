@@ -36,12 +36,14 @@ class ShortestPathProblem(SearchProblem):
 
     def start_state(self) -> State:
         # BEGIN_YOUR_CODE (our solution is 1 line of code, but don't worry if you deviate from this)
-        raise Exception("Not implemented yet")
+        # We start at the given location; no memory is needed for a plain shortest path.
+        return State(location=self.start_location)
         # END_YOUR_CODE
 
     def is_end(self, state: State) -> bool:
         # BEGIN_YOUR_CODE (our solution is 1 line of code, but don't worry if you deviate from this)
-        raise Exception("Not implemented yet")
+        # We're done when the current location carries the end tag.
+        return self.end_tag in self.city_map.tags[state.location]
         # END_YOUR_CODE
 
     def action_successors_and_costs(self, state: State) -> List[Tuple[str, State, float]]:
@@ -52,12 +54,19 @@ class ShortestPathProblem(SearchProblem):
         string represents a transition from the current location to that new location.
         """
         # BEGIN_YOUR_CODE (our solution is 7 lines of code, but don't worry if you deviate from this)
-        raise Exception("Not implemented yet")
+        # Each neighbouring location is an action. The action's name is the destination,
+        # the new state is that destination, and the cost is the distance to it.
+        result = []
+        for next_location, distance in self.city_map.distances[state.location].items():
+            result.append((next_location, State(location=next_location), distance))
+        return result
         # END_YOUR_CODE
 
 
 ########################################################################################
 # Problem 2b: Custom -- Plan a Route through Stanford
+
+
 def get_stanford_shortest_path_problem() -> ShortestPathProblem:
     """
     Create your own search problem using the map of Stanford, specifying your own
@@ -73,12 +82,10 @@ def get_stanford_shortest_path_problem() -> ShortestPathProblem:
     city_map = create_stanford_map()
 
     # BEGIN_YOUR_CODE (our solution is 2 lines of code, but don't worry if you deviate from this)
-    # Gates Building to the nearest place with food. Try other tags from
-    # readableStanfordMap.txt for your write-up.
-    start_location = location_from_tag(make_tag("landmark", "gates"), city_map)
-    end_tag = make_tag("amenity", "food")
+    raise Exception("Not implemented yet")
     # END_YOUR_CODE
     return ShortestPathProblem(start_location, end_tag, city_map)
+
 
 ########################################################################################
 # Problem 3a: Modeling the Waypoints Shortest Path Problem.
