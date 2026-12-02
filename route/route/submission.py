@@ -191,17 +191,23 @@ def a_star_reduction(problem: SearchProblem, heuristic: Heuristic) -> SearchProb
     class NewSearchProblem(SearchProblem):
         def start_state(self) -> State:
             # BEGIN_YOUR_CODE (our solution is 1 line of code, but don't worry if you deviate from this)
-            raise Exception("Not implemented yet")
+            return problem.start_state()
             # END_YOUR_CODE
 
         def is_end(self, state: State) -> bool:
             # BEGIN_YOUR_CODE (our solution is 1 line of code, but don't worry if you deviate from this)
-            raise Exception("Not implemented yet")
+            return problem.is_end(state)
             # END_YOUR_CODE
 
         def action_successors_and_costs(self, state: State) -> List[Tuple[str, State, float]]:
             # BEGIN_YOUR_CODE (our solution is 8 lines of code, but don't worry if you deviate from this)
-            raise Exception("Not implemented yet")
+            # A* is UCS with each edge reweighted by the change in heuristic value:
+            #   new_cost = cost + h(next) - h(current)
+            result = []
+            for action, new_state, cost in problem.action_successors_and_costs(state):
+                new_cost = cost + heuristic.evaluate(new_state) - heuristic.evaluate(state)
+                result.append((action, new_state, new_cost))
+            return result
             # END_YOUR_CODE
 
     return NewSearchProblem()
