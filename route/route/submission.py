@@ -114,19 +114,41 @@ class WaypointsShortestPathProblem(SearchProblem):
         # We want waypoint_tags to be consistent/canonical (sorted) and hashable (tuple)
         self.waypoint_tags = tuple(sorted(waypoint_tags))
 
+    def _update_memory(self, memory: Tuple[str, ...], location: str) -> Tuple[str, ...]:
+        """
+        Helper: `memory` is the sorted tuple of waypoint tags covered so far.
+        Add any waypoint tags found at `location`. Keeping only the covered tags
+        (rather than the whole path) keeps the state space at
+        (#locations x subsets of waypoint tags).
+        """
+        covered = set(memory)
+        for tag in self.city_map.tags[location]:
+            if tag in self.waypoint_tags:
+                covered.add(tag)
+        return tuple(sorted(covered))  # sorted tuple = hashable and canonical
+
     def start_state(self) -> State:
         # BEGIN_YOUR_CODE (our solution is 6 lines of code, but don't worry if you deviate from this)
-        raise Exception("Not implemented yet")
+        # Tags at the start location already count towards the waypoints.
+        return State(self.start_location, self._update_memory((), self.start_location))
         # END_YOUR_CODE
 
     def is_end(self, state: State) -> bool:
         # BEGIN_YOUR_CODE (our solution is 5 lines of code, but don't worry if you deviate from this)
-        raise Exception("Not implemented yet")
+        # Done when we're at an end-tag location AND every waypoint tag is covered.
+        at_end = self.end_tag in self.city_map.tags[state.location]
+        all_covered = all(tag in state.memory for tag in self.waypoint_tags)
+        return at_end and all_covered
         # END_YOUR_CODE
 
     def action_successors_and_costs(self, state: State) -> List[Tuple[str, State, float]]:
         # BEGIN_YOUR_CODE (our solution is 17 lines of code, but don't worry if you deviate from this)
-        raise Exception("Not implemented yet")
+        # Moving to a neighbour may cover new waypoint tags, so update the memory.
+        result = []
+        for next_location, distance in self.city_map.distances[state.location].items():
+            new_memory = self._update_memory(state.memory, next_location)
+            result.append((next_location, State(next_location, new_memory), distance))
+        return result
         # END_YOUR_CODE
 
 
