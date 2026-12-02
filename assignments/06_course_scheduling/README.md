@@ -1,34 +1,28 @@
-# Assignment 6: Course Scheduling (CSP) & Bayesian Networks
+# Assignment 6 — Course Scheduling (CSP)  [Stanford CS221 Spring 2026, hw6_scheduling]
 
-**Assigned Member:** Joseph Mary Yiga (Student No. 2500703615)  
-**Reference:** [Stanford CS221 Coursework (`scheduling` / `bayesian`)](https://stanford-cs221.github.io/spring2026/#coursework)
+**Author:** Joseph Mary Yiga (Student No. 2500703615) — Makerere University, AI mini-projects (CSC 2114)
 
----
+## Run it
+Python 3.12 recommended. From this folder:
 
-## 🎯 Objectives & Tasks
+    python test_scheduling.py      # our own test suite (10 checks, ends with ALL ... TESTS PASSED!)
+    python grader.py               # official autograder (basic tests: 10/10)
+    python run_scheduling_experiments.py   # benchmarks: MCV / AC-3 ablation, scaling, 3c schedule
+    python run_p3.py profile.txt   # our Problem 3c schedule
+    jupyter notebook 06_course_scheduling.ipynb   # the notebook section for the group notebook
 
-### 1. Programming Tasks
-1. **Constraint Satisfaction Problem (`CSP`)**:
-   - Represent variables, finite domains, unary factors, and binary factors.
-2. **Backtracking Search (`BacktrackingSearch`)**:
-   - Standard backtracking, **MCV / MRV** (Most Constrained Variable), **LCV** (Least Constraining Value), and **AC-3** (Arc Consistency) lookahead.
-3. **Course Scheduling Formulation (`create_course_scheduling_csp`)**:
-   - Enforce prerequisite ordering, quarter/semester capacity limits, and no-overlap constraints.
-4. **Bayesian Networks (`BayesianNetwork`)**:
-   - Exact inference via enumeration / variable elimination (`exact_inference`).
-   - Approximate inference via likelihood weighting (`likelihood_weighting`).
+## Files
+| File | What it is |
+|---|---|
+| `06_course_scheduling.ipynb` | Notebook section: code, explanations, tests, 3c schedule, autograder run |
+| `submission.py` | Stanford's starter + our implementations (1c, 2a, 2b, 3a, 3b) — the file the grader tests |
+| `profile.txt` | Our Problem 3c profile |
+| `test_scheduling.py` | Our own automated tests for 1c, 2a, 2b, 3a, 3b, 3c + the official grader (see `HOW_TO_TEST.md`) |
+| `HOW_TO_TEST.md` | Step-by-step testing guide with expected output |
+| `run_scheduling_experiments.py` | Benchmark runner (plain vs MCV vs AC-3 on 8-queens, scaling, our 3c schedule) |
+| `written/06_course_scheduling_written.pdf` | Written answers (1a, 1b, 3c, Problem 4 prompt) to merge into the group PDF — set in Calibri |
+| `util.py`, `courses.json`, `grader.py`, `graderUtil.py`, `run_p*.py`, `profile*.txt` | Unchanged Stanford helper files |
+| `original_group_work/` | Teammate's earlier draft, kept exactly as received |
+| `REVIEW_OF_ORIGINAL_WORK.md` | What was reviewed, what was kept, what changed |
 
-### 2. Theoretical Tasks
-1. Constraint graph formulation and AC-3 worst-case time complexity $O(e d^3)$.
-2. D-separation rules in Bayesian networks (chain, fork, collider / explaining away).
-3. Exact inference (Variable Elimination) vs. Approximate Sampling (Gibbs / Likelihood Weighting).
-
----
-
-## 📁 Module File Structure
-- `submission_scheduling.py`: CSP solver (Backtracking, MRV, LCV, AC-3) and Bayesian Network inference.
-- `scheduling_engine.py`: University course catalog, prerequisites, and sample Bayesian alarm/medical network.
-- `test_scheduling.py`: Automated unit test suite.
-- `run_scheduling_experiments.py`: Benchmark comparing plain backtracking vs. MRV+AC-3, and exact vs. approximate Bayesian inference.
-- `theoretical_scheduling.md`: Written theoretical solutions.
-- `HOW_TO_TEST.md`: Quick verification guide.
+Only `submission.py` was changed among Stanford's files. New files added by us: `test_scheduling.py`, `run_scheduling_experiments.py`, `HOW_TO_TEST.md`.

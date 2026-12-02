@@ -1,73 +1,86 @@
 """
-Experiment & Benchmark Runner — Assignment 6: Course Scheduling & Bayesian Networks
+Experiment & Benchmark Runner -- Assignment 6: Course Scheduling (CSP)
+Stanford CS221 Spring 2026 -- hw6_scheduling
 Author: Joseph Mary Yiga (Student No. 2500703615)
+
+Run from this folder:
+    python run_scheduling_experiments.py
 """
 
+import contextlib
+import io
+import os
+import sys
 import time
-from scheduling_engine import get_sample_course_catalog, get_alarm_bayesian_network
-from submission_scheduling import (
-    CSP,
-    BacktrackingSearch,
-    create_course_scheduling_csp,
-    BayesianNetwork,
-)
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+os.chdir(HERE)
+sys.path.insert(0, HERE)
+
+import util          # noqa: E402
+import submission    # noqa: E402
+
+
+def solve(csp, **flags):
+    """Run BacktrackingSearch quietly; return (solver, milliseconds)."""
+    solver = submission.BacktrackingSearch()
+    t0 = time.perf_counter()
+    with contextlib.redirect_stdout(io.StringIO()):
+        solver.solve(csp, **flags)
+    return solver, (time.perf_counter() - t0) * 1000.0
 
 
 def run_experiments():
-    print("=" * 65)
-    print("CS221 ASSIGNMENT 6: COURSE SCHEDULING & BAYESIAN EXPERIMENTS")
-    print("=" * 65)
+    print("=" * 70)
+    print("CS221 ASSIGNMENT 6: COURSE SCHEDULING (CSP) EXPERIMENTS")
+    print("=" * 70)
 
-    # 1. CSP Solver Ablation (4-Queens / Course Scheduling)
-    n = 6
-    queens = CSP()
-    for col in range(n):
-        queens.add_variable(col, list(range(n)))
-    for c1 in range(n):
-        for c2 in range(c1 + 1, n):
-            queens.add_binary_factor(
-                c1, c2,
-                lambda r1, r2, d=(c2 - c1): 1.0 if (r1 != r2 and abs(r1 - r2) != d) else 0.0
-            )
+    # 1. Solver ablation on 8-queens (the figures the assignment itself uses) ----
+    print("\n[CSP BENCHMARK] 8-Queens solver ablation (finds ALL 92 solutions):")
+    print(f"{'Configuration':<20} | {'Solutions':>9} | {'Backtrack calls':>15} | {'Time (ms)':>9}")
+    print("-" * 66)
+    for name, flags in [("Plain backtracking", {}),
+                        ("MCV",                {'mcv': True}),
+                        ("AC-3",               {'ac3': True}),
+                        ("MCV + AC-3",         {'mcv': True, 'ac3': True})]:
+        s, ms = solve(submission.create_nqueens_csp(8), **flags)
+        assert s.numOptimalAssignments == 92
+        print(f"{name:<20} | {s.numOptimalAssignments:9d} | {s.numOperations:15d} | {ms:9.2f}")
 
-    configs = [
-        ("Plain Backtracking", False, False, False),
-        ("MRV + LCV", True, True, False),
-        ("MRV + LCV + AC-3", True, True, True),
-    ]
-    print("\n[CSP BENCHMARK] 6-Queens Solver Ablation:")
-    print(f"{'Configuration':<22} | {'Assignments':>11} | {'Backtracks':>10} | {'Time (ms)':>9}")
-    print("-" * 62)
-    for name, mrv, lcv, ac3 in configs:
-        solver = BacktrackingSearch(queens, mrv=mrv, lcv=lcv, ac3=ac3)
-        t0 = time.perf_counter()
-        sol = solver.solve()
-        dt = (time.perf_counter() - t0) * 1000.0
-        assert sol is not None
-        print(f"{name:<22} | {solver.num_assignments:11d} | {solver.num_backtracks:10d} | {dt:9.2f}")
+    # 2. How the search grows with board size -------------------------------------
+    print("\n[SCALING] n-Queens, MCV + AC-3:")
+    print(f"{'n':>3} | {'Solutions':>9} | {'Backtrack calls':>15} | {'Time (ms)':>9}")
+    print("-" * 46)
+    for n in range(4, 9):
+        s, ms = solve(submission.create_nqueens_csp(n), mcv=True, ac3=True)
+        print(f"{n:>3} | {s.numOptimalAssignments:9d} | {s.numOperations:15d} | {ms:9.2f}")
 
-    # 2. Course Schedule
-    catalog = get_sample_course_catalog()
-    sched_csp = create_course_scheduling_csp(catalog)
-    sched_solver = BacktrackingSearch(sched_csp, mrv=True, lcv=True, ac3=True)
-    sched = sched_solver.solve()
-    print("\n[COURSE SCHEDULE] Valid 4-Quarter Plan:")
-    for q in catalog["quarters"]:
-        q_courses = [c for c, qr in sched.items() if qr == q]
-        print(f"  Quarter {q}: {', '.join(q_courses) if q_courses else '(none)'}")
+    # 3. Chain CSP: tree-structured, so work grows linearly -------------------------
+    print("\n[CHAIN CSP] XOR chain (Problem 1c): calls grow as 2n + 1:")
+    print(f"{'n':>4} | {'Solutions':>9} | {'Backtrack calls':>15}")
+    print("-" * 36)
+    for n in (4, 10, 50, 200):
+        s, _ = solve(submission.create_chain_csp(n))
+        print(f"{n:>4} | {s.numOptimalAssignments:9d} | {s.numOperations:15d}")
 
-    # 3. Bayesian Network Inference Comparison
-    net_data = get_alarm_bayesian_network()
-    bn = BayesianNetwork(net_data["nodes"], net_data["parents"], net_data["cpts"])
-    exact = bn.exact_inference("B", {"J": True, "M": True})
-    print("\n[BAYESIAN INFERENCE] Query P(Burglary=True | JohnCalls=T, MaryCalls=T):")
-    print(f"  Exact (Enumeration):       {exact[True]:.5f}")
-    for n_samples in [500, 2000, 10000]:
-        approx = bn.likelihood_weighting("B", {"J": True, "M": True}, num_samples=n_samples, seed=42)
-        err = abs(approx[True] - exact[True])
-        print(f"  Likelihood Weighting ({n_samples:5d}): {approx[True]:.5f} (abs err: {err:.5f})")
+    # 4. Our Problem 3c schedule ------------------------------------------------------
+    print("\n[COURSE SCHEDULE] Problem 3c profile (profile.txt), MCV + AC-3:")
+    with contextlib.redirect_stdout(io.StringIO()):
+        bulletin = util.CourseBulletin('courses.json')
+        profile = util.Profile(bulletin, 'profile.txt')
+        builder = submission.SchedulingCSPConstructor(bulletin, profile)
+        csp = builder.get_basic_csp()
+        builder.add_all_additional_constraints(csp)
+    s, ms = solve(csp, mcv=True, ac3=True)
+    print(f"  Best weight {s.optimalWeight}, {s.numOptimalAssignments} optimal schedules, "
+          f"{s.numOperations} calls, {ms:.1f} ms")
+    for assignment in s.allOptimalAssignments:
+        schedule = util.extract_course_scheduling_solution(profile, assignment)
+        if schedule:
+            util.print_course_scheduling_solution(schedule)
+            break
 
-    print("=" * 65)
+    print("=" * 70)
     print("Assignment 6 experiments completed successfully.")
 
 

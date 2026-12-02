@@ -1,0 +1,23 @@
+# Profile for Problem 3c: two future quarters (Autumn 2027, Winter 2028)
+# Unit limit per quarter.
+minUnits 6
+maxUnits 10
+
+# Two future quarters (Autumn 2027 and Winter 2028)
+register Aut2027
+register Win2028
+
+# Courses already taken
+taken CS103
+taken CS106B
+taken CS107
+taken CS109
+taken CS161
+taken MATH51
+
+# Courses requested
+request CS221 in Aut2027 weight 4
+request CS229 in Aut2027 weight 3
+request CS228 weight 3
+request CS124 or CS145 weight 2
+request CS224W weight 2
