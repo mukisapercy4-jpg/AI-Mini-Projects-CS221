@@ -216,7 +216,6 @@ def a_star_reduction(problem: SearchProblem, heuristic: Heuristic) -> SearchProb
 ########################################################################################
 # Problem 4b: "straight-line" heuristic for A*
 
-
 class StraightLineHeuristic(Heuristic):
     """
     Estimate the cost between locations as the straight-line distance.
@@ -247,7 +246,6 @@ class StraightLineHeuristic(Heuristic):
 ########################################################################################
 # Problem 4c: "no waypoints" heuristic for A*
 
-
 class NoWaypointsHeuristic(Heuristic):
     """
     Returns the minimum distance from `start_location` to any location with `end_tag`,
@@ -267,7 +265,7 @@ class NoWaypointsHeuristic(Heuristic):
                 Return special "END" state
                 """
                 # BEGIN_YOUR_CODE (our solution is 1 line of code, but don't worry if you deviate from this)
-                raise Exception("Not implemented yet")
+                return State("END")
                 # END_YOUR_CODE
 
             def is_end(self, state: State) -> bool:
@@ -277,7 +275,7 @@ class NoWaypointsHeuristic(Heuristic):
                 UCS will exhaustively compute costs to *all* other states.
                 """
                 # BEGIN_YOUR_CODE (our solution is 1 line of code, but don't worry if you deviate from this)
-                raise Exception("Not implemented yet")
+                return False
                 # END_YOUR_CODE
 
             def action_successors_and_costs(
@@ -288,7 +286,17 @@ class NoWaypointsHeuristic(Heuristic):
                 # (i.e, we connect the special location "END" with cost 0 to all locations with end_tag)
                 # Else, return all the successors of current location and their corresponding distances according to the city_map
                 # BEGIN_YOUR_CODE (our solution is 14 lines of code, but don't worry if you deviate from this)
-                raise Exception("Not implemented yet")
+                if state.location == "END":
+                    return [
+                        (location, State(location), 0.0)
+                        for location, tags in city_map.tags.items()
+                        if end_tag in tags
+                    ]
+                # Distances in the map are symmetric, so reversing is just walking outward.
+                return [
+                    (nxt, State(nxt), distance)
+                    for nxt, distance in city_map.distances[state.location].items()
+                ]
                 # END_YOUR_CODE
 
         # Call UCS.solve on our `ReverseShortestPathProblem` instance. Because there is
@@ -296,7 +304,8 @@ class NoWaypointsHeuristic(Heuristic):
         # compute costs to *all* other states.
 
         # BEGIN_YOUR_CODE (our solution is 2 lines of code, but don't worry if you deviate from this)
-        raise Exception("Not implemented yet")
+        ucs = UniformCostSearch()
+        ucs.solve(ReverseShortestPathProblem())
         # END_YOUR_CODE
 
         # Now that we've exhaustively computed costs from any valid "end" location
@@ -305,10 +314,10 @@ class NoWaypointsHeuristic(Heuristic):
         #   > Note that we're making a critical assumption here: costs are symmetric!
 
         # BEGIN_YOUR_CODE (our solution is 1 line of code, but don't worry if you deviate from this)
-        raise Exception("Not implemented yet")
+        self.distances = ucs.past_costs
         # END_YOUR_CODE
 
     def evaluate(self, state: State) -> float:
         # BEGIN_YOUR_CODE (our solution is 1 line of code, but don't worry if you deviate from this)
-        raise Exception("Not implemented yet")
+        return self.distances[state.location]
         # END_YOUR_CODE
